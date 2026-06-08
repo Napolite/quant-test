@@ -1,13 +1,8 @@
 import type { LoanApplication } from "../types";
 
-export type CreateLoanPayload = Omit<
-  LoanApplication,
-  "id"
->;
+export type CreateLoanPayload = Omit<LoanApplication, "id">;
 
-export type UpdateLoanPayload = Partial<
-  Omit<LoanApplication, "id">
->;
+export type UpdateLoanPayload = Partial<Omit<LoanApplication, "id">>;
 
 const baseUrl = "/api/loans";
 
@@ -30,6 +25,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
 }
 
 export async function fetchLoanApplications(): Promise<LoanApplication[]> {
+  console.log("[LoanService] Fetching loan applications...");
   const response = await fetch(baseUrl);
   return handleResponse<LoanApplication[]>(response);
 }

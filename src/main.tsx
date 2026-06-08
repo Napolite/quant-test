@@ -16,17 +16,16 @@ async function enableMocking() {
 }
 
 enableMocking().then(() => {
-  // Mount your React/Vue App here
-});
-
-async function bootstrap() {
-  await enableMocking();
-
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
-}
+});
 
-void bootstrap();
+// async function bootstrap() {
+//   await enableMocking();
+
+// }
+
+// void bootstrap();

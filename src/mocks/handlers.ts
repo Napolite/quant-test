@@ -10,6 +10,8 @@ const createLoanId = () => `LN-${Date.now()}`;
 export const handlers = [
   // 1. GET all loans from IndexedDB
   http.get("/api/loans", async () => {
+    console.log("[MSW] Fetching loans from IndexedDB:");
+
     const loans = await db.loans.toArray();
     return HttpResponse.json(loans, { status: 200 });
   }),
