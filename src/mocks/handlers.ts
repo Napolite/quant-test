@@ -1,24 +1,23 @@
+// src/mocks/handlers.ts
 import { http, HttpResponse } from "msw";
-import type { LoanApplication, LoanProduct, LoanStatus } from "../types";
-import loanApplications from "../data/loanApplications.json";
-import relationshipOfficers from "../data/relationshipOfficers.json";
+import { db } from "./db";
+import type { LoanApplication, LoanStatus } from "../types";
 import productTypes from "../data/productTypes.json";
-
-const loans = loanApplications as LoanApplication[];
-const officers = relationshipOfficers as string[];
-// Assuming productTypes is an array of LoanProduct based on your index access below
-const products = productTypes as unknown as LoanProduct[];
+import relationshipOfficers from "../data/relationshipOfficers.json";
 
 const createLoanId = () => `LN-${Date.now()}`;
 
 export const handlers = [
-  http.get("/api/loans", () => {
+  // 1. GET all loans from IndexedDB
+  http.get("/api/loans", async () => {
+    const loans = await db.loans.toArray();
     return HttpResponse.json(loans, { status: 200 });
   }),
 
-  http.get("/api/loans/:id", ({ params }) => {
+  // 2. GET loan by ID
+  http.get("/api/loans/:id", async ({ params }) => {
     const { id } = params;
-    const loan = loans.find((item) => item.id === id);
+    const loan = await db.loans.get(id as string);
     if (!loan) {
       return HttpResponse.json(
         { message: "Loan application not found." },
@@ -28,21 +27,25 @@ export const handlers = [
     return HttpResponse.json(loan, { status: 200 });
   }),
 
+  // 3. POST new loan (saves persistently)
   http.post("/api/loans", async ({ request }) => {
     const payload = (await request.json()) as Partial<LoanApplication>;
     const now = new Date().toISOString();
+
+    const officers = relationshipOfficers;
+    const products = productTypes;
+
+    const defaultOfficer = officers[0] ?? "";
+    const defaultProduct = products[0] ?? "SME Working Capital";
 
     const newLoan: LoanApplication = {
       id: createLoanId(),
       applicantName: payload.applicantName ?? "",
       customerId: payload.customerId ?? "",
-      branch: payload.branch ?? officers[0] ?? "",
-      relationshipOfficer: payload.relationshipOfficer ?? officers[0] ?? "",
+      branch: payload.branch ?? defaultOfficer,
+      relationshipOfficer: payload.relationshipOfficer ?? defaultOfficer,
       status: payload.status ?? "Draft",
-      productType:
-        payload.productType ??
-        (products[0] as unknown as LoanProduct) ??
-        "SME Working Capital",
+      productType: payload.productType ?? (defaultProduct as any),
       amount: payload.amount ?? 0,
       tenorMonths: payload.tenorMonths ?? 0,
       submittedAt: now,
@@ -59,24 +62,25 @@ export const handlers = [
       ],
     };
 
-    loans.push(newLoan);
+    await db.loans.add(newLoan);
     return HttpResponse.json(newLoan, { status: 201 });
   }),
 
+  // 4. PUT update loan details
   http.put("/api/loans/:id", async ({ params, request }) => {
     const { id } = params;
     const payload = (await request.json()) as Partial<LoanApplication>;
-    const loanIndex = loans.findIndex((item) => item.id === id);
 
-    if (loanIndex === -1) {
+    const existingLoan = await db.loans.get(id as string);
+    if (!existingLoan) {
       return HttpResponse.json(
         { message: "Loan application not found." },
         { status: 404 },
       );
     }
 
-    const updatedLoan = {
-      ...loans[loanIndex],
+    const updatedLoan: LoanApplication = {
+      ...existingLoan,
       ...payload,
       updatedAt: new Date().toISOString(),
       activity: [
@@ -85,28 +89,29 @@ export const handlers = [
           title: "Application edited",
           description: "Loan application details were updated.",
         },
-        ...loans[loanIndex].activity,
+        ...(existingLoan.activity || []),
       ],
     };
 
-    loans[loanIndex] = updatedLoan;
+    await db.loans.put(updatedLoan);
     return HttpResponse.json(updatedLoan, { status: 200 });
   }),
 
+  // 5. PUT update draft status
   http.put("/api/loans/:id/draft", async ({ params, request }) => {
     const { id } = params;
     const payload = (await request.json()) as Partial<LoanApplication>;
-    const loanIndex = loans.findIndex((item) => item.id === id);
 
-    if (loanIndex === -1) {
+    const existingLoan = await db.loans.get(id as string);
+    if (!existingLoan) {
       return HttpResponse.json(
         { message: "Loan application not found." },
         { status: 404 },
       );
     }
 
-    const draftLoan = {
-      ...loans[loanIndex],
+    const draftLoan: LoanApplication = {
+      ...existingLoan,
       ...payload,
       status: "Draft" as LoanStatus,
       stage: "Draft",
@@ -117,34 +122,43 @@ export const handlers = [
           title: "Draft saved",
           description: "The loan application was saved as a draft.",
         },
-        ...loans[loanIndex].activity,
+        ...(existingLoan.activity || []),
       ],
     };
 
-    loans[loanIndex] = draftLoan;
+    await db.loans.put(draftLoan);
     return HttpResponse.json(draftLoan, { status: 200 });
   }),
 
-  http.delete("/api/loans/:id", ({ params }) => {
+  // 6. DELETE loan from database
+  http.delete("/api/loans/:id", async ({ params }) => {
     const { id } = params;
-    const loanIndex = loans.findIndex((item) => item.id === id);
-
-    if (loanIndex === -1) {
+    const exists = await db.loans.get(id as string);
+    if (!exists) {
       return HttpResponse.json(
         { message: "Loan application not found." },
         { status: 404 },
       );
     }
 
-    loans.splice(loanIndex, 1);
+    await db.loans.delete(id as string);
     return new HttpResponse(null, { status: 204 });
   }),
 
-  http.get("/api/relationship-officers", () => {
-    return HttpResponse.json(officers, { status: 200 });
+  // 7. GET relationship officers list
+  http.get("/api/relationship-officers", async () => {
+    const officers = await db.officers.toArray();
+    return HttpResponse.json(
+      officers.map((o: { name: any }) => o.name),
+      { status: 200 },
+    );
   }),
 
-  http.get("/api/product-types", () => {
-    return HttpResponse.json(products, { status: 200 });
+  // 8. GET product types list
+  http.get("/api/product-types", async () => {
+    const products = await db.products.toArray();
+    // Cleans out the primary structural ID we injected for indexedDB requirements
+    const cleanedProducts = products.map(({ id, ...rest }) => rest);
+    return HttpResponse.json(cleanedProducts, { status: 200 });
   }),
 ];
