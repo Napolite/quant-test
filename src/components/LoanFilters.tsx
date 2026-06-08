@@ -41,7 +41,7 @@ export function LoanFilters({
     <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap">
       <input
         className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
-        placeholder="Search application, customer, or ID"
+        placeholder="Search application ID, orcustomer"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
       />
