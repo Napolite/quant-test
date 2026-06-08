@@ -40,13 +40,13 @@ export function LoanFilters({
   return (
     <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap">
       <input
-        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
+        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
         placeholder="Search application, customer, or ID"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
       />
       <select
-        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
         value={status}
         onChange={(e) => onStatusChange(e.target.value as typeof status)}
       >
@@ -55,7 +55,7 @@ export function LoanFilters({
         ))}
       </select>
       <select
-        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
         value={product}
         onChange={(e) => onProductChange(e.target.value)}
       >
@@ -64,7 +64,7 @@ export function LoanFilters({
         ))}
       </select>
       <select
-        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
         value={branch}
         onChange={(e) => onBranchChange(e.target.value)}
       >
@@ -73,7 +73,7 @@ export function LoanFilters({
         ))}
       </select>
       <select
-        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
         value={officer}
         onChange={(e) => onOfficerChange(e.target.value)}
       >
@@ -82,7 +82,7 @@ export function LoanFilters({
         ))}
       </select>
       <select
-        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
         value={sortKey}
         onChange={(e) => onSortKeyChange(e.target.value as typeof sortKey)}
       >

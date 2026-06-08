@@ -164,11 +164,13 @@ export function NewLoanWizard({
             />
             <Field
               label="Requested Amount"
+              type="number"
               value={draft.amount}
               onChange={(v) => setDraft({ ...draft, amount: v })}
             />
             <Field
               label="Tenor Months"
+              type="number"
               value={draft.tenorMonths}
               onChange={(v) => setDraft({ ...draft, tenorMonths: v })}
             />
@@ -257,10 +259,12 @@ function Field({
   label,
   value,
   onChange,
+  type = "text",
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  type?: string;
 }) {
   return (
     <label className="flex flex-col gap-2">
@@ -268,7 +272,8 @@ function Field({
         {label}
       </span>
       <input
-        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
+        type={type}
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -295,7 +300,7 @@ function SelectField({
         {label}
       </span>
       <select
-        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
