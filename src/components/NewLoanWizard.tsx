@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { LoanProduct } from "../types";
 
-type Draft = {
+export type Draft = {
   applicantName: string;
   customerId: string;
   branch: string;
@@ -13,24 +13,66 @@ type Draft = {
   notes: string;
 };
 
-const initialDraft: Draft = { applicantName: "", customerId: "", branch: "", relationshipOfficer: "", productType: "", amount: "", tenorMonths: "", collateral: "", notes: "" };
+const initialDraft: Draft = {
+  applicantName: "",
+  customerId: "",
+  branch: "",
+  relationshipOfficer: "",
+  productType: "",
+  amount: "",
+  tenorMonths: "",
+  collateral: "",
+  notes: "",
+};
 
-const steps = ["Customer", "Loan Details", "Supporting Data", "Review and Submit"];
+const steps = [
+  "Customer",
+  "Loan Details",
+  "Supporting Data",
+  "Review and Submit",
+];
 
-export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave: (draft: Draft) => void }) {
+export function NewLoanWizard({
+  onClose,
+  onSave,
+  initialDraft: initialLoanDraft,
+  title = "Start a facility",
+}: {
+  onClose: () => void;
+  onSave: (draft: Draft) => void;
+  initialDraft?: Draft;
+  title?: string;
+}) {
   const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState<Draft>(initialDraft);
+  const [draft, setDraft] = useState<Draft>(initialLoanDraft ?? initialDraft);
   const [savedMessage, setSavedMessage] = useState("");
 
   useEffect(() => {
+    if (initialLoanDraft) {
+      setDraft(initialLoanDraft);
+      return;
+    }
+
     const saved = localStorage.getItem("quant-core.loan-draft");
     if (saved) setDraft(JSON.parse(saved) as Draft);
-  }, []);
+  }, [initialLoanDraft]);
 
   const validationError = useMemo(() => {
-    if (step === 0 && (!draft.applicantName || !draft.customerId || !draft.branch || !draft.relationshipOfficer)) return "Complete the customer fields to continue.";
-    if (step === 1 && (!draft.productType || !draft.amount || !draft.tenorMonths)) return "Add product and facility terms before proceeding.";
-    if (step === 2 && (!draft.collateral || !draft.notes)) return "Add supporting data or collateral notes.";
+    if (
+      step === 0 &&
+      (!draft.applicantName ||
+        !draft.customerId ||
+        !draft.branch ||
+        !draft.relationshipOfficer)
+    )
+      return "Complete the customer fields to continue.";
+    if (
+      step === 1 &&
+      (!draft.productType || !draft.amount || !draft.tenorMonths)
+    )
+      return "Add product and facility terms before proceeding.";
+    if (step === 2 && (!draft.collateral || !draft.notes))
+      return "Add supporting data or collateral notes.";
     return "";
   }, [step, draft]);
 
@@ -40,7 +82,9 @@ export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave
     onSave(draft);
   };
 
-  const next = () => { if (!validationError) setStep((s) => Math.min(s + 1, steps.length - 1)); };
+  const next = () => {
+    if (!validationError) setStep((s) => Math.min(s + 1, steps.length - 1));
+  };
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
   return (
@@ -51,7 +95,7 @@ export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave
             New loan application
           </p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-50">
-            Start a facility
+            {title}
           </h2>
         </div>
         <button
@@ -80,23 +124,61 @@ export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave
       <div className="mt-6 min-h-[260px]">
         {step === 0 && (
           <div className="grid gap-3 md:grid-cols-2">
-            <Field label="Customer Name" value={draft.applicantName} onChange={(v) => setDraft({ ...draft, applicantName: v })} />
-            <Field label="Customer ID" value={draft.customerId} onChange={(v) => setDraft({ ...draft, customerId: v })} />
-            <Field label="Branch" value={draft.branch} onChange={(v) => setDraft({ ...draft, branch: v })} />
-            <Field label="Relationship Officer" value={draft.relationshipOfficer} onChange={(v) => setDraft({ ...draft, relationshipOfficer: v })} />
+            <Field
+              label="Customer Name"
+              value={draft.applicantName}
+              onChange={(v) => setDraft({ ...draft, applicantName: v })}
+            />
+            <Field
+              label="Customer ID"
+              value={draft.customerId}
+              onChange={(v) => setDraft({ ...draft, customerId: v })}
+            />
+            <Field
+              label="Branch"
+              value={draft.branch}
+              onChange={(v) => setDraft({ ...draft, branch: v })}
+            />
+            <Field
+              label="Relationship Officer"
+              value={draft.relationshipOfficer}
+              onChange={(v) => setDraft({ ...draft, relationshipOfficer: v })}
+            />
           </div>
         )}
         {step === 1 && (
           <div className="grid gap-3 md:grid-cols-2">
-            <Field label="Product Type" value={draft.productType} onChange={(v) => setDraft({ ...draft, productType: v as LoanProduct })} />
-            <Field label="Requested Amount" value={draft.amount} onChange={(v) => setDraft({ ...draft, amount: v })} />
-            <Field label="Tenor Months" value={draft.tenorMonths} onChange={(v) => setDraft({ ...draft, tenorMonths: v })} />
+            <Field
+              label="Product Type"
+              value={draft.productType}
+              onChange={(v) =>
+                setDraft({ ...draft, productType: v as LoanProduct })
+              }
+            />
+            <Field
+              label="Requested Amount"
+              value={draft.amount}
+              onChange={(v) => setDraft({ ...draft, amount: v })}
+            />
+            <Field
+              label="Tenor Months"
+              value={draft.tenorMonths}
+              onChange={(v) => setDraft({ ...draft, tenorMonths: v })}
+            />
           </div>
         )}
         {step === 2 && (
           <div className="grid gap-3 md:grid-cols-2">
-            <Field label="Collateral / Support" value={draft.collateral} onChange={(v) => setDraft({ ...draft, collateral: v })} />
-            <Field label="Supporting Notes" value={draft.notes} onChange={(v) => setDraft({ ...draft, notes: v })} />
+            <Field
+              label="Collateral / Support"
+              value={draft.collateral}
+              onChange={(v) => setDraft({ ...draft, collateral: v })}
+            />
+            <Field
+              label="Supporting Notes"
+              value={draft.notes}
+              onChange={(v) => setDraft({ ...draft, notes: v })}
+            />
           </div>
         )}
         {step === 3 && (
@@ -164,7 +246,15 @@ export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave
   );
 }
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   return (
     <label className="flex flex-col gap-2">
       <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">

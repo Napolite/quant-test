@@ -1,29 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { loanApplications } from "./data/mockLoans";
-import type { LoanApplication, LoanStatus } from "./types";
+import type { LoanApplication, LoanProduct, LoanStatus } from "./types";
 import { MetricCard } from "./components/MetricCard";
 import { LoanTable } from "./components/LoanTable";
 import { LoanDetailDrawer } from "./components/LoanDetailDrawer";
 import { NewLoanWizard } from "./components/NewLoanWizard";
+import type { Draft } from "./components/NewLoanWizard";
 import { exportLoansToCsv } from "./lib/csv";
-const branches = [
-  "All branches",
-  ...new Set(loanApplications.map((loan) => loan.branch)),
-];
-const officers = [
-  "All officers",
-  ...new Set(loanApplications.map((loan) => loan.relationshipOfficer)),
-];
 const statuses: Array<"All statuses" | LoanStatus> = [
   "All statuses",
   "Pending Review",
   "Approved",
   "Declined",
   "Draft",
-];
-const products = [
-  "All products",
-  ...new Set(loanApplications.map((loan) => loan.productType)),
 ];
 
 function App() {
@@ -35,11 +24,31 @@ function App() {
   const [branch, setBranch] = useState<string>("All branches");
   const [officer, setOfficer] = useState<string>("All officers");
   const [sortKey, setSortKey] = useState<"updatedAt" | "amount">("updatedAt");
+  const [loans, setLoans] = useState<LoanApplication[]>(loanApplications);
   const [selectedLoan, setSelectedLoan] = useState<LoanApplication | null>(
-    loanApplications[0] ?? null,
+    null,
   );
+  const [editingLoan, setEditingLoan] = useState<LoanApplication | null>(null);
+  const [withdrawCandidate, setWithdrawCandidate] =
+    useState<LoanApplication | null>(null);
   const [showWizard, setShowWizard] = useState(false);
   const [message, setMessage] = useState("");
+
+  const branches = useMemo(
+    () => ["All branches", ...new Set(loans.map((loan) => loan.branch))],
+    [loans],
+  );
+  const officers = useMemo(
+    () => [
+      "All officers",
+      ...new Set(loans.map((loan) => loan.relationshipOfficer)),
+    ],
+    [loans],
+  );
+  const products = useMemo(
+    () => ["All products", ...new Set(loans.map((loan) => loan.productType))],
+    [loans],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 700);
@@ -47,7 +56,7 @@ function App() {
   }, []);
 
   const filteredRows = useMemo(() => {
-    const rows = loanApplications.filter((loan) => {
+    const rows = loans.filter((loan) => {
       const matchesSearch = [loan.id, loan.applicantName, loan.customerId].some(
         (value) => value.toLowerCase().includes(search.toLowerCase()),
       );
@@ -71,21 +80,121 @@ function App() {
         ? b.amount - a.amount
         : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
     );
-  }, [search, status, product, branch, officer, sortKey]);
+  }, [search, status, product, branch, officer, sortKey, loans]);
 
   const metrics = useMemo(
     () => ({
-      total: loanApplications.length,
-      pending: loanApplications.filter(
-        (loan) => loan.status === "Pending Review",
-      ).length,
-      approved: loanApplications.filter((loan) => loan.status === "Approved")
-        .length,
-      declined: loanApplications.filter((loan) => loan.status === "Declined")
-        .length,
+      total: loans.length,
+      pending: loans.filter((loan) => loan.status === "Pending Review").length,
+      approved: loans.filter((loan) => loan.status === "Approved").length,
+      declined: loans.filter((loan) => loan.status === "Declined").length,
     }),
-    [],
+    [loans],
   );
+
+  const createDraftFromLoan = (loan: LoanApplication): Draft => ({
+    applicantName: loan.applicantName,
+    customerId: loan.customerId,
+    branch: loan.branch,
+    relationshipOfficer: loan.relationshipOfficer,
+    productType: loan.productType,
+    amount: loan.amount.toString(),
+    tenorMonths: loan.tenorMonths.toString(),
+    collateral: loan.collateral,
+    notes: loan.activity[0]?.description ?? "",
+  });
+
+  const handleLoanAction = (
+    loan: LoanApplication,
+    action: "view" | "edit" | "withdraw",
+  ) => {
+    if (action === "view") {
+      setSelectedLoan(loan);
+      return;
+    }
+
+    if (action === "edit") {
+      setEditingLoan(loan);
+      setShowWizard(true);
+      setSelectedLoan(loan);
+      return;
+    }
+
+    if (action === "withdraw") {
+      setWithdrawCandidate(loan);
+    }
+  };
+
+  const validateAndSaveLoan = (draft: Draft) => {
+    if (!editingLoan) {
+      setMessage("Draft saved to local storage and ready to resume.");
+      return;
+    }
+
+    setLoans((current) =>
+      current.map((loan) =>
+        loan.id === editingLoan.id
+          ? {
+              ...loan,
+              applicantName: draft.applicantName,
+              customerId: draft.customerId,
+              branch: draft.branch,
+              relationshipOfficer: draft.relationshipOfficer,
+              productType: (draft.productType ||
+                loan.productType) as LoanProduct,
+              amount: Number(draft.amount) || loan.amount,
+              tenorMonths: Number(draft.tenorMonths) || loan.tenorMonths,
+              collateral: draft.collateral,
+              updatedAt: new Date().toISOString(),
+              activity: [
+                {
+                  at: new Date().toISOString(),
+                  title: "Application edited",
+                  description: "Loan application details were updated.",
+                },
+                ...loan.activity,
+              ],
+            }
+          : loan,
+      ),
+    );
+    setMessage("Loan application updated.");
+    setEditingLoan(null);
+  };
+
+  const confirmWithdraw = () => {
+    if (!withdrawCandidate) return;
+
+    setLoans((current) =>
+      current.map((loan) =>
+        loan.id === withdrawCandidate.id
+          ? {
+              ...loan,
+              status: "Declined",
+              stage: "Withdrawn",
+              updatedAt: new Date().toISOString(),
+              activity: [
+                {
+                  at: new Date().toISOString(),
+                  title: "Application withdrawn",
+                  description:
+                    "This application was withdrawn by the relationship officer.",
+                },
+                ...loan.activity,
+              ],
+            }
+          : loan,
+      ),
+    );
+
+    setMessage(`Loan ${withdrawCandidate.id} withdrawn.`);
+    setSelectedLoan((current) =>
+      current?.id === withdrawCandidate.id ? null : current,
+    );
+    setWithdrawCandidate(null);
+  };
+
+  const cancelWithdraw = () => setWithdrawCandidate(null);
 
   const exportCsv = () => {
     const csv = exportLoansToCsv(filteredRows);
@@ -97,9 +206,6 @@ function App() {
     URL.revokeObjectURL(link.href);
     setMessage(`Exported ${filteredRows.length} rows.`);
   };
-
-  const saveDraft = () =>
-    setMessage("Draft saved to local storage and ready to resume.");
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-50 sm:px-6 lg:px-8">
@@ -211,7 +317,9 @@ function App() {
 
         {isLoading ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-            <h3 className="text-lg font-semibold">Loading registry workspace…</h3>
+            <h3 className="text-lg font-semibold">
+              Loading registry workspace…
+            </h3>
             <p className="mt-2 text-sm text-slate-300">
               Fetching loan applications and preparing filters.
             </p>
@@ -226,7 +334,11 @@ function App() {
             </p>
           </div>
         ) : (
-          <LoanTable rows={filteredRows} onSelect={setSelectedLoan} />
+          <LoanTable
+            rows={filteredRows}
+            onSelect={setSelectedLoan}
+            onAction={handleLoanAction}
+          />
         )}
         {message ? (
           <p className="mt-4 text-sm font-medium text-emerald-300">{message}</p>
@@ -236,16 +348,56 @@ function App() {
       <LoanDetailDrawer
         loan={selectedLoan}
         onClose={() => setSelectedLoan(null)}
+        onEdit={(loan) => {
+          setEditingLoan(loan);
+          setShowWizard(true);
+        }}
+        onWithdraw={(loan) => setWithdrawCandidate(loan)}
       />
+
+      {withdrawCandidate ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-black/40">
+            <h2 className="text-xl font-semibold text-slate-50">
+              Withdraw application?
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-300">
+              Are you sure you want to withdraw {withdrawCandidate.id}? This
+              action will close the application.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3 justify-end">
+              <button
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+                onClick={cancelWithdraw}
+              >
+                Cancel
+              </button>
+              <button
+                className="rounded-xl bg-rose-500 px-4 py-3 text-sm font-semibold text-slate-50 transition hover:bg-rose-400"
+                onClick={confirmWithdraw}
+              >
+                Withdraw application
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {showWizard ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
           <NewLoanWizard
-            onClose={() => setShowWizard(false)}
-            onSave={() => {
-              saveDraft();
+            onClose={() => {
+              setShowWizard(false);
+              setEditingLoan(null);
+            }}
+            onSave={(draft) => {
+              validateAndSaveLoan(draft);
               setShowWizard(false);
             }}
+            initialDraft={
+              editingLoan ? createDraftFromLoan(editingLoan) : undefined
+            }
+            title={editingLoan ? "Edit loan application" : "Start a facility"}
           />
         </div>
       ) : null}

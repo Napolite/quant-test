@@ -4,9 +4,16 @@ import { StatusPill } from "./StatusPill";
 type LoanDetailDrawerProps = {
   loan: LoanApplication | null;
   onClose: () => void;
+  onEdit?: (loan: LoanApplication) => void;
+  onWithdraw?: (loan: LoanApplication) => void;
 };
 
-export function LoanDetailDrawer({ loan, onClose }: LoanDetailDrawerProps) {
+export function LoanDetailDrawer({
+  loan,
+  onClose,
+  onEdit,
+  onWithdraw,
+}: LoanDetailDrawerProps) {
   if (!loan) return null;
 
   return (
@@ -35,6 +42,27 @@ export function LoanDetailDrawer({ loan, onClose }: LoanDetailDrawerProps) {
         <p className="text-sm text-slate-400">
           {loan.branch} · {loan.relationshipOfficer}
         </p>
+        {(loan.status === "Draft" || loan.status === "Pending Review") && (
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              className="rounded-xl border border-white/10 bg-indigo-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-indigo-400"
+              onClick={() => onEdit?.(loan)}
+            >
+              Edit application
+            </button>
+            <button
+              className="rounded-xl border border-white/10 bg-rose-500 px-4 py-2 text-sm font-semibold text-slate-50 transition hover:bg-rose-400"
+              onClick={() => onWithdraw?.(loan)}
+            >
+              Withdraw application
+            </button>
+          </div>
+        )}
+        {loan.status !== "Draft" && loan.status !== "Pending Review" && (
+          <p className="mt-4 rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-300">
+            This application is closed and can only be viewed.
+          </p>
+        )}
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3">
         <InfoCard label="Amount" value={`₦${loan.amount.toLocaleString()}`} />
@@ -47,22 +75,22 @@ export function LoanDetailDrawer({ loan, onClose }: LoanDetailDrawerProps) {
           Activity
         </h3>
         <div className="mt-3 space-y-4">
-        {loan.activity.map((entry) => (
-          <article
-            key={entry.at}
-            className="rounded-2xl border border-white/10 bg-white/5 p-4"
-          >
-            <span className="block text-xs text-slate-400">
-              {new Date(entry.at).toLocaleString()}
-            </span>
-            <strong className="mt-2 block text-sm text-slate-50">
-              {entry.title}
-            </strong>
-            <p className="mt-1 text-sm leading-6 text-slate-300">
-              {entry.description}
-            </p>
-          </article>
-        ))}
+          {loan.activity.map((entry) => (
+            <article
+              key={entry.at}
+              className="rounded-2xl border border-white/10 bg-white/5 p-4"
+            >
+              <span className="block text-xs text-slate-400">
+                {new Date(entry.at).toLocaleString()}
+              </span>
+              <strong className="mt-2 block text-sm text-slate-50">
+                {entry.title}
+              </strong>
+              <p className="mt-1 text-sm leading-6 text-slate-300">
+                {entry.description}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </aside>

@@ -1,12 +1,17 @@
 import type { LoanApplication } from "../types";
+import { useState } from "react";
 import { StatusPill } from "./StatusPill";
 
 type LoanTableProps = {
   rows: LoanApplication[];
   onSelect: (row: LoanApplication) => void;
+  onAction: (
+    row: LoanApplication,
+    action: "view" | "edit" | "withdraw",
+  ) => void;
 };
 
-export function LoanTable({ rows, onSelect }: LoanTableProps) {
+export function LoanTable({ rows, onSelect, onAction }: LoanTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10">
       <div className="overflow-x-auto">
@@ -20,6 +25,7 @@ export function LoanTable({ rows, onSelect }: LoanTableProps) {
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Product</th>
               <th className="px-4 py-3">Amount</th>
+              <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5 bg-slate-950/50">
@@ -61,11 +67,74 @@ export function LoanTable({ rows, onSelect }: LoanTableProps) {
                 <td className="px-4 py-4 align-top text-sm font-medium text-slate-50">
                   ₦{row.amount.toLocaleString()}
                 </td>
+                <td className="px-4 py-4 align-top text-right">
+                  <ActionMenu loan={row} onAction={onAction} />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+function ActionMenu({
+  loan,
+  onAction,
+}: {
+  loan: LoanApplication;
+  onAction: (
+    loan: LoanApplication,
+    action: "view" | "edit" | "withdraw",
+  ) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const options =
+    loan.status === "Draft"
+      ? [
+          { label: "Edit", action: "edit" as const },
+          { label: "Withdraw", action: "withdraw" as const },
+        ]
+      : loan.status === "Pending Review"
+        ? [
+            { label: "View details", action: "view" as const },
+            { label: "Edit", action: "edit" as const },
+            { label: "Withdraw", action: "withdraw" as const },
+          ]
+        : [{ label: "View details", action: "view" as const }];
+
+  return (
+    <div className="relative inline-block text-left">
+      <button
+        type="button"
+        className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
+        onClick={(event) => {
+          event.stopPropagation();
+          setOpen((value) => !value);
+        }}
+      >
+        Action
+      </button>
+      {open ? (
+        <div className="absolute right-0 z-20 mt-2 w-40 overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-xl">
+          {options.map((option) => (
+            <button
+              key={option.action}
+              type="button"
+              className="block w-full px-4 py-3 text-left text-sm text-slate-100 transition hover:bg-white/10"
+              onClick={(event) => {
+                event.stopPropagation();
+                setOpen(false);
+                onAction(loan, option.action);
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
