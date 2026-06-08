@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { LoanProduct } from "../types";
 import { loanBranches, loanProducts, relationshipOfficers } from "../types";
 
@@ -36,27 +36,26 @@ const steps = [
 export function NewLoanWizard({
   onClose,
   onSave,
+  onSubmit,
   initialDraft: initialLoanDraft,
   title = "Start a facility",
 }: {
   onClose: () => void;
   onSave: (draft: Draft) => void;
+  onSubmit: (draft: Draft) => void;
   initialDraft?: Draft;
   title?: string;
 }) {
   const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState<Draft>(initialLoanDraft ?? initialDraft);
-  const [savedMessage, setSavedMessage] = useState("");
-
-  useEffect(() => {
-    if (initialLoanDraft) {
-      setDraft(initialLoanDraft);
-      return;
-    }
+  const [draft, setDraft] = useState<Draft>(() => {
+    if (initialLoanDraft) return initialLoanDraft;
 
     const saved = localStorage.getItem("quant-core.loan-draft");
-    if (saved) setDraft(JSON.parse(saved) as Draft);
-  }, [initialLoanDraft]);
+    if (saved) return JSON.parse(saved) as Draft;
+
+    return initialDraft;
+  });
+  const [savedMessage, setSavedMessage] = useState("");
 
   const validationError = useMemo(() => {
     if (
@@ -245,7 +244,7 @@ export function NewLoanWizard({
         ) : (
           <button
             className="rounded-xl bg-indigo-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-indigo-300"
-            onClick={() => onSave(draft)}
+            onClick={() => onSubmit(draft)}
           >
             Submit
           </button>

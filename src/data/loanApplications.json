@@ -1,0 +1,129 @@
+[
+  {
+    "id": "LN-20481",
+    "applicantName": "Amina Bello",
+    "customerId": "CUST-10041",
+    "branch": "Lagos Island",
+    "relationshipOfficer": "Ngozi Okafor",
+    "status": "Pending Review",
+    "productType": "SME Working Capital",
+    "amount": 25000000,
+    "tenorMonths": 24,
+    "submittedAt": "2026-06-03T09:15:00Z",
+    "updatedAt": "2026-06-06T15:20:00Z",
+    "riskFlags": ["KYC pending", "Income mismatch"],
+    "collateral": "Warehouse inventory and personal guarantee",
+    "stage": "Credit review",
+    "activity": [
+      {
+        "at": "2026-06-06T15:20:00Z",
+        "title": "Underwriting started",
+        "description": "Application routed to credit team for review."
+      },
+      {
+        "at": "2026-06-05T11:10:00Z",
+        "title": "Documents uploaded",
+        "description": "Bank statements and tax documents attached."
+      },
+      {
+        "at": "2026-06-03T09:15:00Z",
+        "title": "Application submitted",
+        "description": "Relationship officer created the application."
+      }
+    ]
+  },
+  {
+    "id": "LN-20482",
+    "applicantName": "Chinedu Eze",
+    "customerId": "CUST-10062",
+    "branch": "Abuja Central",
+    "relationshipOfficer": "Ibrahim Musa",
+    "status": "Approved",
+    "productType": "Asset Finance",
+    "amount": 42000000,
+    "tenorMonths": 36,
+    "submittedAt": "2026-06-01T13:45:00Z",
+    "updatedAt": "2026-06-06T10:05:00Z",
+    "riskFlags": ["Collateral review"],
+    "collateral": "2019 Toyota Hiace and cashflow assignment",
+    "stage": "Offer accepted",
+    "activity": [
+      {
+        "at": "2026-06-06T10:05:00Z",
+        "title": "Offer accepted",
+        "description": "Customer accepted the offer and conditions precedent."
+      },
+      {
+        "at": "2026-06-04T16:30:00Z",
+        "title": "Approved by credit",
+        "description": "Exposure approved within mandate."
+      },
+      {
+        "at": "2026-06-01T13:45:00Z",
+        "title": "Application submitted",
+        "description": "Initial application captured."
+      }
+    ]
+  },
+  {
+    "id": "LN-20483",
+    "applicantName": "Grace Adeyemi",
+    "customerId": "CUST-10078",
+    "branch": "Victoria Island",
+    "relationshipOfficer": "Ngozi Okafor",
+    "status": "Declined",
+    "productType": "Mortgage",
+    "amount": 150000000,
+    "tenorMonths": 120,
+    "submittedAt": "2026-05-28T08:20:00Z",
+    "updatedAt": "2026-06-02T14:30:00Z",
+    "riskFlags": ["Income mismatch", "Credit score watch"],
+    "collateral": "Residential property in Lekki",
+    "stage": "Closed",
+    "activity": [
+      {
+        "at": "2026-06-02T14:30:00Z",
+        "title": "Declined",
+        "description": "Unable to meet policy debt service thresholds."
+      },
+      {
+        "at": "2026-05-30T10:00:00Z",
+        "title": "Credit memo drafted",
+        "description": "Analyst completed the risk note."
+      },
+      {
+        "at": "2026-05-28T08:20:00Z",
+        "title": "Application submitted",
+        "description": "Mortgage request created from branch."
+      }
+    ]
+  },
+  {
+    "id": "LN-20484",
+    "applicantName": "Babatunde Sani",
+    "customerId": "CUST-10105",
+    "branch": "Port Harcourt",
+    "relationshipOfficer": "Kemi Adebayo",
+    "status": "Pending Review",
+    "productType": "Salary Advance",
+    "amount": 1800000,
+    "tenorMonths": 12,
+    "submittedAt": "2026-06-05T12:00:00Z",
+    "updatedAt": "2026-06-06T09:00:00Z",
+    "riskFlags": ["KYC pending"],
+    "collateral": "Payroll deduction agreement",
+    "stage": "Document check",
+    "activity": [
+      {
+        "at": "2026-06-06T09:00:00Z",
+        "title": "Pending document check",
+        "description": "Awaiting confirmation of employer payroll file."
+      },
+      {
+        "at": "2026-06-05T12:00:00Z",
+        "title": "Application submitted",
+        "description": "Short-term lending request created."
+      }
+    ]
+  }
+]

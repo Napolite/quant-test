@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { loanApplications } from "./data/mockLoans";
 import {
   loanBranches,
   loanProducts,
@@ -14,6 +13,13 @@ import { LoanDetailDrawer } from "./components/LoanDetailDrawer";
 import { NewLoanWizard } from "./components/NewLoanWizard";
 import type { Draft } from "./components/NewLoanWizard";
 import { exportLoansToCsv } from "./lib/csv";
+import {
+  createLoanApplication,
+  fetchLoanApplications,
+  editLoanApplication,
+  saveLoanDraft,
+  withdrawLoanApplication,
+} from "./services/loanService";
 const statuses: Array<"All statuses" | LoanStatus> = [
   "All statuses",
   ...loanStatuses,
@@ -28,7 +34,7 @@ function App() {
   const [branch, setBranch] = useState<string>("All branches");
   const [officer, setOfficer] = useState<string>("All officers");
   const [sortKey, setSortKey] = useState<"updatedAt" | "amount">("updatedAt");
-  const [loans, setLoans] = useState<LoanApplication[]>(loanApplications);
+  const [loans, setLoans] = useState<LoanApplication[]>([]);
   const [selectedLoan, setSelectedLoan] = useState<LoanApplication | null>(
     null,
   );
@@ -45,6 +51,29 @@ function App() {
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 700);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadLoans = async () => {
+      try {
+        const data = await fetchLoanApplications();
+        if (!cancelled) {
+          setLoans(data);
+        }
+      } catch {
+        if (!cancelled) {
+          setMessage("Unable to load loan applications from the mock API.");
+        }
+      }
+    };
+
+    loadLoans();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const filteredRows = useMemo(() => {
@@ -117,73 +146,111 @@ function App() {
     }
   };
 
-  const validateAndSaveLoan = (draft: Draft) => {
-    if (!editingLoan) {
-      setMessage("Draft saved to local storage and ready to resume.");
-      return;
-    }
+  const buildLoanPayload = (draft: Draft, status: LoanStatus) => ({
+    applicantName: draft.applicantName,
+    customerId: draft.customerId,
+    branch: draft.branch,
+    relationshipOfficer: draft.relationshipOfficer,
+    productType: (draft.productType || loanProducts[0]) as LoanProduct,
+    amount: Number(draft.amount) || 0,
+    tenorMonths: Number(draft.tenorMonths) || 0,
+    collateral: draft.collateral,
+    riskFlags: [],
+    status,
+    stage: status === "Draft" ? "Draft" : "Review",
+    activity: [
+      {
+        at: new Date().toISOString(),
+        title: status === "Draft" ? "Draft saved" : "Application submitted",
+        description:
+          status === "Draft"
+            ? "The loan application was saved as a draft."
+            : "The loan application was submitted for review.",
+      },
+    ],
+    submittedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
 
-    setLoans((current) =>
-      current.map((loan) =>
-        loan.id === editingLoan.id
-          ? {
-              ...loan,
-              applicantName: draft.applicantName,
-              customerId: draft.customerId,
-              branch: draft.branch,
-              relationshipOfficer: draft.relationshipOfficer,
-              productType: (draft.productType ||
-                loan.productType) as LoanProduct,
-              amount: Number(draft.amount) || loan.amount,
-              tenorMonths: Number(draft.tenorMonths) || loan.tenorMonths,
-              collateral: draft.collateral,
-              updatedAt: new Date().toISOString(),
-              activity: [
-                {
-                  at: new Date().toISOString(),
-                  title: "Application edited",
-                  description: "Loan application details were updated.",
-                },
-                ...loan.activity,
-              ],
-            }
-          : loan,
-      ),
-    );
-    setMessage("Loan application updated.");
-    setEditingLoan(null);
+  const saveDraft = (draft: Draft) => {
+    const payload = {
+      ...buildLoanPayload(draft, "Draft" as LoanStatus),
+    };
+
+    const save = editingLoan
+      ? saveLoanDraft(editingLoan.id, payload)
+      : createLoanApplication(payload);
+
+    save
+      .then((savedLoan) => {
+        setLoans((current) => {
+          const exists = current.some((loan) => loan.id === savedLoan.id);
+          return exists
+            ? current.map((loan) =>
+                loan.id === savedLoan.id ? savedLoan : loan,
+              )
+            : [savedLoan, ...current];
+        });
+        setSelectedLoan(savedLoan);
+        setEditingLoan(null);
+        setMessage(
+          editingLoan
+            ? "Loan application draft saved."
+            : "New loan application created and saved as a draft.",
+        );
+      })
+      .catch(() => {
+        setMessage("Unable to save the loan application right now.");
+      });
+  };
+
+  const submitLoan = (draft: Draft) => {
+    const payload = buildLoanPayload(draft, "Pending Review");
+
+    const save = editingLoan
+      ? editLoanApplication(editingLoan.id, payload)
+      : createLoanApplication(payload);
+
+    save
+      .then((savedLoan) => {
+        setLoans((current) => {
+          const exists = current.some((loan) => loan.id === savedLoan.id);
+          return exists
+            ? current.map((loan) =>
+                loan.id === savedLoan.id ? savedLoan : loan,
+              )
+            : [savedLoan, ...current];
+        });
+        setSelectedLoan(savedLoan);
+        setEditingLoan(null);
+        setMessage(
+          editingLoan
+            ? "Loan application updated and submitted."
+            : "New loan application submitted.",
+        );
+      })
+      .catch(() => {
+        setMessage("Unable to submit the loan application right now.");
+      });
   };
 
   const confirmWithdraw = () => {
     if (!withdrawCandidate) return;
 
-    setLoans((current) =>
-      current.map((loan) =>
-        loan.id === withdrawCandidate.id
-          ? {
-              ...loan,
-              status: "Declined",
-              stage: "Withdrawn",
-              updatedAt: new Date().toISOString(),
-              activity: [
-                {
-                  at: new Date().toISOString(),
-                  title: "Application withdrawn",
-                  description:
-                    "This application was withdrawn by the relationship officer.",
-                },
-                ...loan.activity,
-              ],
-            }
-          : loan,
-      ),
-    );
-
-    setMessage(`Loan ${withdrawCandidate.id} withdrawn.`);
-    setSelectedLoan((current) =>
-      current?.id === withdrawCandidate.id ? null : current,
-    );
-    setWithdrawCandidate(null);
+    withdrawLoanApplication(withdrawCandidate.id)
+      .then(() => {
+        setLoans((current) =>
+          current.filter((loan) => loan.id !== withdrawCandidate.id),
+        );
+        setMessage(`Loan ${withdrawCandidate.id} withdrawn and removed.`);
+        setSelectedLoan((current) =>
+          current?.id === withdrawCandidate.id ? null : current,
+        );
+        setWithdrawCandidate(null);
+      })
+      .catch(() => {
+        setMessage("Unable to withdraw the loan application right now.");
+      });
   };
 
   const cancelWithdraw = () => setWithdrawCandidate(null);
@@ -349,7 +416,11 @@ function App() {
               setEditingLoan(null);
             }}
             onSave={(draft) => {
-              validateAndSaveLoan(draft);
+              saveDraft(draft);
+              setShowWizard(false);
+            }}
+            onSubmit={(draft) => {
+              submitLoan(draft);
               setShowWizard(false);
             }}
             initialDraft={
