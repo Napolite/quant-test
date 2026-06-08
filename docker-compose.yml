@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  app:
+    container_name: Quant-core-loan
+    build:
+      context: .
+      # Point this directly to wherever you saved your Dockerfile
+      dockerfile: ./Dockerfile 
+    ports:
+      - "3000:3000"
+    restart: unless-stopped

@@ -1,3 +1,6 @@
 node_modules
-dist
 .git
+.cache
+dist
+.docker
+README.md

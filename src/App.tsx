@@ -25,14 +25,84 @@ const statuses: Array<"All statuses" | LoanStatus> = [
   ...loanStatuses,
 ];
 
+const filterStorageKey = "quant-core.loan-table-filters";
+
+type LoanTableFilters = {
+  search: string;
+  status: (typeof statuses)[number];
+  product: string;
+  branch: string;
+  officer: string;
+  sortKey: "updatedAt" | "amount";
+};
+
+function loadLoanTableFilters(): LoanTableFilters {
+  if (typeof window === "undefined") {
+    return {
+      search: "",
+      status: "All statuses",
+      product: "All products",
+      branch: "All branches",
+      officer: "All officers",
+      sortKey: "updatedAt",
+    };
+  }
+
+  try {
+    const raw = window.localStorage.getItem(filterStorageKey);
+    if (!raw) {
+      return {
+        search: "",
+        status: "All statuses",
+        product: "All products",
+        branch: "All branches",
+        officer: "All officers",
+        sortKey: "updatedAt",
+      };
+    }
+
+    const parsed = JSON.parse(raw) as Partial<LoanTableFilters>;
+    return {
+      search: typeof parsed.search === "string" ? parsed.search : "",
+      status:
+        parsed.status && statuses.includes(parsed.status)
+          ? parsed.status
+          : "All statuses",
+      product: typeof parsed.product === "string" ? parsed.product : "All products",
+      branch: typeof parsed.branch === "string" ? parsed.branch : "All branches",
+      officer:
+        typeof parsed.officer === "string" ? parsed.officer : "All officers",
+      sortKey: parsed.sortKey === "amount" ? "amount" : "updatedAt",
+    };
+  } catch {
+    return {
+      search: "",
+      status: "All statuses",
+      product: "All products",
+      branch: "All branches",
+      officer: "All officers",
+      sortKey: "updatedAt",
+    };
+  }
+}
+
 function App() {
-  const [search, setSearch] = useState("");
-  const [status, setStatus] =
-    useState<(typeof statuses)[number]>("All statuses");
-  const [product, setProduct] = useState<string>("All products");
-  const [branch, setBranch] = useState<string>("All branches");
-  const [officer, setOfficer] = useState<string>("All officers");
-  const [sortKey, setSortKey] = useState<"updatedAt" | "amount">("updatedAt");
+  const [search, setSearch] = useState(() => loadLoanTableFilters().search);
+  const [status, setStatus] = useState<(typeof statuses)[number]>(
+    () => loadLoanTableFilters().status,
+  );
+  const [product, setProduct] = useState<string>(
+    () => loadLoanTableFilters().product,
+  );
+  const [branch, setBranch] = useState<string>(
+    () => loadLoanTableFilters().branch,
+  );
+  const [officer, setOfficer] = useState<string>(
+    () => loadLoanTableFilters().officer,
+  );
+  const [sortKey, setSortKey] = useState<"updatedAt" | "amount">(
+    () => loadLoanTableFilters().sortKey,
+  );
   const [selectedLoan, setSelectedLoan] = useState<LoanApplication | null>(
     null,
   );
@@ -56,6 +126,20 @@ function App() {
       setMessage("Unable to load loan applications from the mock API.");
     }
   }, [loansQuery.error]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const filters: LoanTableFilters = {
+      search,
+      status,
+      product,
+      branch,
+      officer,
+      sortKey,
+    };
+    window.localStorage.setItem(filterStorageKey, JSON.stringify(filters));
+  }, [search, status, product, branch, officer, sortKey]);
 
   const loans = loansQuery.data ?? [];
 
