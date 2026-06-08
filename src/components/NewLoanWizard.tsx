@@ -49,10 +49,6 @@ export function NewLoanWizard({
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(() => {
     if (initialLoanDraft) return initialLoanDraft;
-
-    const saved = localStorage.getItem("quant-core.loan-draft");
-    if (saved) return JSON.parse(saved) as Draft;
-
     return initialDraft;
   });
   const [savedMessage, setSavedMessage] = useState("");
