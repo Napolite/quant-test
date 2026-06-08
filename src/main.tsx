@@ -8,8 +8,6 @@ import { seedDatabase } from "./mocks/db.ts";
 const queryClient = new QueryClient();
 
 async function enableMocking() {
-  if (!import.meta.env.DEV) return;
-
   // 1. Seed IndexedDB first
   await seedDatabase();
 
