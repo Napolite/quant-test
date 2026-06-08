@@ -1,6 +1,7 @@
 import type { LoanApplication } from "../types";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StatusPill } from "./StatusPill";
+import useClickOutside from "../lib/useClickOutside";
 
 type LoanTableProps = {
   rows: LoanApplication[];
@@ -90,6 +91,11 @@ function ActionMenu({
   ) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  useClickOutside(actionsRef as React.RefObject<HTMLElement>, () => {
+    setOpen(false);
+  });
 
   const options =
     loan.status === "Draft"
@@ -106,35 +112,37 @@ function ActionMenu({
         : [{ label: "View details", action: "view" as const }];
 
   return (
-    <div className="relative inline-block text-left">
-      <button
-        type="button"
-        className="rounded-[2px] border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
-        onClick={(event) => {
-          event.stopPropagation();
-          setOpen((value) => !value);
-        }}
-      >
-        ...
-      </button>
-      {open ? (
-        <div className="absolute right-0 z-20 mt-2 w-40 rounded-2xl border border-white/10 bg-slate-900 shadow-xl">
-          {options.map((option) => (
-            <button
-              key={option.action}
-              type="button"
-              className="block w-full px-4 py-3 text-left text-sm text-slate-100 transition hover:bg-white/10"
-              onClick={(event) => {
-                event.stopPropagation();
-                setOpen(false);
-                onAction(loan, option.action);
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+    <div className="inline-block text-left" ref={actionsRef}>
+      <div className="relative">
+        <button
+          type="button"
+          className="rounded-[2px] border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
+          onClick={(event) => {
+            event.stopPropagation();
+            setOpen((value) => !value);
+          }}
+        >
+          ...
+        </button>
+        {open ? (
+          <div className="absolute right-0 z-20 mt-2 w-40 rounded-2xl border border-white/10 bg-slate-900 shadow-xl">
+            {options.map((option) => (
+              <button
+                key={option.action}
+                type="button"
+                className="block w-full px-4 py-3 text-left text-sm text-slate-100 transition hover:bg-white/10"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setOpen(false);
+                  onAction(loan, option.action);
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
