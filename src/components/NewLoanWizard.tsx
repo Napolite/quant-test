@@ -44,18 +44,42 @@ export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
   return (
-    <div className="wizard">
-      <div className="wizard-header">
+    <div className="w-full max-w-4xl rounded-3xl border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-black/30 backdrop-blur">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">New loan application</p>
-          <h2>Start a facility</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+            New loan application
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-50">
+            Start a facility
+          </h2>
         </div>
-        <button className="ghost-button" onClick={onClose}>Close</button>
+        <button
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+          onClick={onClose}
+        >
+          Close
+        </button>
       </div>
-      <div className="stepper">{steps.map((label, index) => <span key={label} className={index === step ? "active" : index < step ? "done" : ""}>{label}</span>)}</div>
-      <div className="wizard-body">
+      <div className="mt-5 flex flex-wrap gap-2">
+        {steps.map((label, index) => (
+          <span
+            key={label}
+            className={`rounded-full px-3 py-2 text-sm font-semibold ${
+              index === step
+                ? "bg-indigo-400 text-slate-950"
+                : index < step
+                  ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-inset ring-emerald-400/30"
+                  : "bg-white/5 text-slate-300"
+            }`}
+          >
+            {label}
+          </span>
+        ))}
+      </div>
+      <div className="mt-6 min-h-[260px]">
         {step === 0 && (
-          <div className="form-grid">
+          <div className="grid gap-3 md:grid-cols-2">
             <Field label="Customer Name" value={draft.applicantName} onChange={(v) => setDraft({ ...draft, applicantName: v })} />
             <Field label="Customer ID" value={draft.customerId} onChange={(v) => setDraft({ ...draft, customerId: v })} />
             <Field label="Branch" value={draft.branch} onChange={(v) => setDraft({ ...draft, branch: v })} />
@@ -63,33 +87,78 @@ export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave
           </div>
         )}
         {step === 1 && (
-          <div className="form-grid">
+          <div className="grid gap-3 md:grid-cols-2">
             <Field label="Product Type" value={draft.productType} onChange={(v) => setDraft({ ...draft, productType: v as LoanProduct })} />
             <Field label="Requested Amount" value={draft.amount} onChange={(v) => setDraft({ ...draft, amount: v })} />
             <Field label="Tenor Months" value={draft.tenorMonths} onChange={(v) => setDraft({ ...draft, tenorMonths: v })} />
           </div>
         )}
         {step === 2 && (
-          <div className="form-grid">
+          <div className="grid gap-3 md:grid-cols-2">
             <Field label="Collateral / Support" value={draft.collateral} onChange={(v) => setDraft({ ...draft, collateral: v })} />
             <Field label="Supporting Notes" value={draft.notes} onChange={(v) => setDraft({ ...draft, notes: v })} />
           </div>
         )}
         {step === 3 && (
-          <div className="review-card">
-            <p><strong>{draft.applicantName || "Customer name"}</strong> · {draft.customerId || "Customer ID"}</p>
-            <p>{draft.branch || "Branch"} · {draft.relationshipOfficer || "Relationship officer"}</p>
-            <p>{draft.productType || "Product"} · ₦{draft.amount || "0"} · {draft.tenorMonths || "0"} months</p>
-            <p>{draft.collateral || "Collateral"} · {draft.notes || "Supporting notes"}</p>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <p className="font-semibold text-slate-50">
+              {draft.applicantName || "Customer name"} ·{" "}
+              {draft.customerId || "Customer ID"}
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              {draft.branch || "Branch"} ·{" "}
+              {draft.relationshipOfficer || "Relationship officer"}
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              {draft.productType || "Product"} · ₦{draft.amount || "0"} ·{" "}
+              {draft.tenorMonths || "0"} months
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              {draft.collateral || "Collateral"} ·{" "}
+              {draft.notes || "Supporting notes"}
+            </p>
           </div>
         )}
       </div>
-      {validationError ? <p className="error-text">{validationError}</p> : null}
-      {savedMessage ? <p className="success-text">{savedMessage}</p> : null}
-      <div className="wizard-actions">
-        <button className="ghost-button" onClick={prev} disabled={step === 0}>Back</button>
-        <button className="ghost-button" onClick={saveDraft}>Save Draft</button>
-        {step < 3 ? <button className="primary-button" onClick={next}>Continue</button> : <button className="primary-button" onClick={() => onSave(draft)}>Submit</button>}
+      {validationError ? (
+        <p className="mt-4 text-sm font-medium text-rose-300">
+          {validationError}
+        </p>
+      ) : null}
+      {savedMessage ? (
+        <p className="mt-2 text-sm font-medium text-emerald-300">
+          {savedMessage}
+        </p>
+      ) : null}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button
+          className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={prev}
+          disabled={step === 0}
+        >
+          Back
+        </button>
+        <button
+          className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+          onClick={saveDraft}
+        >
+          Save Draft
+        </button>
+        {step < 3 ? (
+          <button
+            className="rounded-xl bg-indigo-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-indigo-300"
+            onClick={next}
+          >
+            Continue
+          </button>
+        ) : (
+          <button
+            className="rounded-xl bg-indigo-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-indigo-300"
+            onClick={() => onSave(draft)}
+          >
+            Submit
+          </button>
+        )}
       </div>
     </div>
   );
@@ -97,10 +166,15 @@ export function NewLoanWizard({ onClose, onSave }: { onClose: () => void; onSave
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
-    <label className="field">
-      <span>{label}</span>
-      <input value={value} onChange={(e) => onChange(e.target.value)} />
+    <label className="flex flex-col gap-2">
+      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+        {label}
+      </span>
+      <input
+        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </label>
   );
 }
-

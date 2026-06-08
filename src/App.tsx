@@ -6,8 +6,6 @@ import { LoanTable } from "./components/LoanTable";
 import { LoanDetailDrawer } from "./components/LoanDetailDrawer";
 import { NewLoanWizard } from "./components/NewLoanWizard";
 import { exportLoansToCsv } from "./lib/csv";
-import "./App.css";
-
 const branches = [
   "All branches",
   ...new Set(loanApplications.map((loan) => loan.branch)),
@@ -104,27 +102,37 @@ function App() {
     setMessage("Draft saved to local storage and ready to resume.");
 
   return (
-    <main className="app-shell">
-      <section className="hero">
-        <div>
-          <p className="eyebrow">Quant Core</p>
-          <h1>Loan origination workspace</h1>
-          <p className="lede">
+    <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-50 sm:px-6 lg:px-8">
+      <section className="mb-5 rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl shadow-black/20 backdrop-blur xl:flex xl:items-start xl:justify-between xl:gap-6">
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+            Quant Core
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Loan origination workspace
+          </h1>
+          <p className="max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
             A registry, detail workspace, and guided application flow for
             relationship and credit officers.
           </p>
         </div>
-        <div className="hero-actions">
-          <button className="ghost-button" onClick={() => setShowWizard(true)}>
+        <div className="mt-5 flex flex-wrap gap-3 xl:mt-0">
+          <button
+            className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-semibold text-slate-100 transition hover:bg-white/10"
+            onClick={() => setShowWizard(true)}
+          >
             New Loan Application
           </button>
-          <button className="primary-button" onClick={exportCsv}>
+          <button
+            className="rounded-xl bg-indigo-400 px-4 py-3 font-semibold text-slate-950 transition hover:bg-indigo-300"
+            onClick={exportCsv}
+          >
             Export CSV
           </button>
         </div>
       </section>
 
-      <section className="metrics-grid">
+      <section className="mb-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Total applications"
           value={metrics.total.toString()}
@@ -147,15 +155,16 @@ function App() {
         />
       </section>
 
-      <section className="registry-panel">
-        <div className="toolbar">
+      <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-2xl shadow-black/20 backdrop-blur">
+        <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap">
           <input
-            className="search-input"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
             placeholder="Search application, customer, or ID"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select
+            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
             value={status}
             onChange={(e) => setStatus(e.target.value as typeof status)}
           >
@@ -163,22 +172,35 @@ function App() {
               <option key={value}>{value}</option>
             ))}
           </select>
-          <select value={product} onChange={(e) => setProduct(e.target.value)}>
+          <select
+            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+            value={product}
+            onChange={(e) => setProduct(e.target.value)}
+          >
             {products.map((value) => (
               <option key={value}>{value}</option>
             ))}
           </select>
-          <select value={branch} onChange={(e) => setBranch(e.target.value)}>
+          <select
+            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+            value={branch}
+            onChange={(e) => setBranch(e.target.value)}
+          >
             {branches.map((value) => (
               <option key={value}>{value}</option>
             ))}
           </select>
-          <select value={officer} onChange={(e) => setOfficer(e.target.value)}>
+          <select
+            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+            value={officer}
+            onChange={(e) => setOfficer(e.target.value)}
+          >
             {officers.map((value) => (
               <option key={value}>{value}</option>
             ))}
           </select>
           <select
+            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
             value={sortKey}
             onChange={(e) => setSortKey(e.target.value as typeof sortKey)}
           >
@@ -188,19 +210,27 @@ function App() {
         </div>
 
         {isLoading ? (
-          <div className="state-card">
-            <h3>Loading registry workspace…</h3>
-            <p>Fetching loan applications and preparing filters.</p>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+            <h3 className="text-lg font-semibold">Loading registry workspace…</h3>
+            <p className="mt-2 text-sm text-slate-300">
+              Fetching loan applications and preparing filters.
+            </p>
           </div>
         ) : filteredRows.length === 0 ? (
-          <div className="state-card">
-            <h3>No applications match the current filters.</h3>
-            <p>Try clearing one or more filters or create a new application.</p>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+            <h3 className="text-lg font-semibold">
+              No applications match the current filters.
+            </h3>
+            <p className="mt-2 text-sm text-slate-300">
+              Try clearing one or more filters or create a new application.
+            </p>
           </div>
         ) : (
           <LoanTable rows={filteredRows} onSelect={setSelectedLoan} />
         )}
-        {message ? <p className="success-text">{message}</p> : null}
+        {message ? (
+          <p className="mt-4 text-sm font-medium text-emerald-300">{message}</p>
+        ) : null}
       </section>
 
       <LoanDetailDrawer
@@ -209,7 +239,7 @@ function App() {
       />
 
       {showWizard ? (
-        <div className="overlay">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
           <NewLoanWizard
             onClose={() => setShowWizard(false)}
             onSave={() => {
