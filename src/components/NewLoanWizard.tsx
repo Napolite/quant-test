@@ -73,7 +73,6 @@ export function NewLoanWizard({
   }, [step, draft]);
 
   const saveDraft = () => {
-    localStorage.setItem("quant-core.loan-draft", JSON.stringify(draft));
     setSavedMessage("Draft saved locally.");
     onSave(draft);
   };
