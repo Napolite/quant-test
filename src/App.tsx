@@ -14,11 +14,11 @@ import { NewLoanWizard } from "./components/NewLoanWizard";
 import type { Draft } from "./components/NewLoanWizard";
 import { exportLoansToCsv } from "./lib/csv";
 import {
-  createLoanApplication,
-  fetchLoanApplications,
-  editLoanApplication,
-  saveLoanDraft,
-  withdrawLoanApplication,
+  useCreateLoanApplicationMutation,
+  useEditLoanApplicationMutation,
+  useLoanApplicationsQuery,
+  useSaveLoanDraftMutation,
+  useWithdrawLoanApplicationMutation,
 } from "./services/loanService";
 const statuses: Array<"All statuses" | LoanStatus> = [
   "All statuses",
@@ -26,7 +26,6 @@ const statuses: Array<"All statuses" | LoanStatus> = [
 ];
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [status, setStatus] =
     useState<(typeof statuses)[number]>("All statuses");
@@ -34,7 +33,6 @@ function App() {
   const [branch, setBranch] = useState<string>("All branches");
   const [officer, setOfficer] = useState<string>("All officers");
   const [sortKey, setSortKey] = useState<"updatedAt" | "amount">("updatedAt");
-  const [loans, setLoans] = useState<LoanApplication[]>([]);
   const [selectedLoan, setSelectedLoan] = useState<LoanApplication | null>(
     null,
   );
@@ -43,38 +41,23 @@ function App() {
     useState<LoanApplication | null>(null);
   const [showWizard, setShowWizard] = useState(false);
   const [message, setMessage] = useState("");
+  const loansQuery = useLoanApplicationsQuery();
+  const createMutation = useCreateLoanApplicationMutation();
+  const editMutation = useEditLoanApplicationMutation();
+  const draftMutation = useSaveLoanDraftMutation();
+  const withdrawMutation = useWithdrawLoanApplicationMutation();
 
   const branches = ["All branches", ...loanBranches];
   const officers = ["All officers", ...relationshipOfficers];
   const products = ["All products", ...loanProducts];
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIsLoading(false), 700);
-    return () => window.clearTimeout(timer);
-  }, []);
+    if (loansQuery.error) {
+      setMessage("Unable to load loan applications from the mock API.");
+    }
+  }, [loansQuery.error]);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadLoans = async () => {
-      try {
-        const data = await fetchLoanApplications();
-        if (!cancelled) {
-          setLoans(data);
-        }
-      } catch {
-        if (!cancelled) {
-          setMessage("Unable to load loan applications from the mock API.");
-        }
-      }
-    };
-
-    loadLoans();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const loans = loansQuery.data ?? [];
 
   const filteredRows = useMemo(() => {
     const rows = loans.filter((loan) => {
@@ -173,31 +156,28 @@ function App() {
   });
 
   const saveDraft = (draft: Draft) => {
-    const payload = {
-      ...buildLoanPayload(draft, "Draft" as LoanStatus),
-    };
+    const payload = buildLoanPayload(draft, "Draft" as LoanStatus);
 
-    const save = editingLoan
-      ? saveLoanDraft(editingLoan.id, payload)
-      : createLoanApplication(payload);
-
-    save
-      .then((savedLoan) => {
-        setLoans((current) => {
-          const exists = current.some((loan) => loan.id === savedLoan.id);
-          return exists
-            ? current.map((loan) =>
-                loan.id === savedLoan.id ? savedLoan : loan,
-              )
-            : [savedLoan, ...current];
+    if (editingLoan) {
+      void draftMutation
+        .mutateAsync({ id: editingLoan.id, payload })
+        .then(() => {
+          setEditingLoan(null);
+          setSelectedLoan(null);
+          setMessage("Loan application draft saved.");
+        })
+        .catch(() => {
+          setMessage("Unable to save the loan application right now.");
         });
-        setSelectedLoan(savedLoan);
+      return;
+    }
+
+    void createMutation
+      .mutateAsync(payload)
+      .then(() => {
+        setSelectedLoan(null);
         setEditingLoan(null);
-        setMessage(
-          editingLoan
-            ? "Loan application draft saved."
-            : "New loan application created and saved as a draft.",
-        );
+        setMessage("New loan application created and saved as a draft.");
       })
       .catch(() => {
         setMessage("Unable to save the loan application right now.");
@@ -207,27 +187,26 @@ function App() {
   const submitLoan = (draft: Draft) => {
     const payload = buildLoanPayload(draft, "Pending Review");
 
-    const save = editingLoan
-      ? editLoanApplication(editingLoan.id, payload)
-      : createLoanApplication(payload);
-
-    save
-      .then((savedLoan) => {
-        setLoans((current) => {
-          const exists = current.some((loan) => loan.id === savedLoan.id);
-          return exists
-            ? current.map((loan) =>
-                loan.id === savedLoan.id ? savedLoan : loan,
-              )
-            : [savedLoan, ...current];
+    if (editingLoan) {
+      void editMutation
+        .mutateAsync({ id: editingLoan.id, payload })
+        .then(() => {
+          setSelectedLoan(null);
+          setEditingLoan(null);
+          setMessage("Loan application updated and submitted.");
+        })
+        .catch(() => {
+          setMessage("Unable to submit the loan application right now.");
         });
-        setSelectedLoan(savedLoan);
+      return;
+    }
+
+    void createMutation
+      .mutateAsync(payload)
+      .then(() => {
+        setSelectedLoan(null);
         setEditingLoan(null);
-        setMessage(
-          editingLoan
-            ? "Loan application updated and submitted."
-            : "New loan application submitted.",
-        );
+        setMessage("New loan application submitted.");
       })
       .catch(() => {
         setMessage("Unable to submit the loan application right now.");
@@ -237,11 +216,9 @@ function App() {
   const confirmWithdraw = () => {
     if (!withdrawCandidate) return;
 
-    withdrawLoanApplication(withdrawCandidate.id)
+    void withdrawMutation
+      .mutateAsync(withdrawCandidate.id)
       .then(() => {
-        setLoans((current) =>
-          current.filter((loan) => loan.id !== withdrawCandidate.id),
-        );
         setMessage(`Loan ${withdrawCandidate.id} withdrawn and removed.`);
         setSelectedLoan((current) =>
           current?.id === withdrawCandidate.id ? null : current,
@@ -340,7 +317,7 @@ function App() {
           onSortKeyChange={setSortKey}
         />
 
-        {isLoading ? (
+        {loansQuery.isLoading ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
             <h3 className="text-lg font-semibold">
               Loading registry workspace…
@@ -408,8 +385,8 @@ function App() {
         </div>
       ) : null}
 
-      {showWizard ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
+        {showWizard ? (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
           <NewLoanWizard
             onClose={() => {
               setShowWizard(false);

@@ -133,7 +133,9 @@ export const handlers = [
   }),
 
   // 6. DELETE loan from database
-  http.delete("/api/loans/:id", async ({ params }) => {
+  http.delete(
+    "/api/loans/:id",
+    async ({ params }: { params: { id: string } }) => {
     const { id } = params;
     const exists = await db.loans.get(id as string);
     if (!exists) {
@@ -145,13 +147,14 @@ export const handlers = [
 
     await db.loans.delete(id as string);
     return new HttpResponse(null, { status: 204 });
-  }),
+  },
+  ),
 
   // 7. GET relationship officers list
   http.get("/api/relationship-officers", async () => {
     const officers = await db.officers.toArray();
     return HttpResponse.json(
-      officers.map((o: { name: any }) => o.name),
+      officers.map((o: { name: string }) => o.name),
       { status: 200 },
     );
   }),
@@ -160,7 +163,10 @@ export const handlers = [
   http.get("/api/product-types", async () => {
     const products = await db.products.toArray();
     // Cleans out the primary structural ID we injected for indexedDB requirements
-    const cleanedProducts = products.map(({ id, ...rest }) => rest);
+    const cleanedProducts = products.map((product: { id: string }) => {
+      const { id, ...rest } = product;
+      return rest;
+    });
     return HttpResponse.json(cleanedProducts, { status: 200 });
   }),
 ];
