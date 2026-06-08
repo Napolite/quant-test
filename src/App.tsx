@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { loanApplications } from "./data/mockLoans";
+import {
+  loanBranches,
+  loanProducts,
+  loanStatuses,
+  relationshipOfficers,
+} from "./types";
 import type { LoanApplication, LoanProduct, LoanStatus } from "./types";
 import { MetricCard } from "./components/MetricCard";
+import { LoanFilters } from "./components/LoanFilters";
 import { LoanTable } from "./components/LoanTable";
 import { LoanDetailDrawer } from "./components/LoanDetailDrawer";
 import { NewLoanWizard } from "./components/NewLoanWizard";
@@ -9,10 +16,7 @@ import type { Draft } from "./components/NewLoanWizard";
 import { exportLoansToCsv } from "./lib/csv";
 const statuses: Array<"All statuses" | LoanStatus> = [
   "All statuses",
-  "Pending Review",
-  "Approved",
-  "Declined",
-  "Draft",
+  ...loanStatuses,
 ];
 
 function App() {
@@ -34,21 +38,9 @@ function App() {
   const [showWizard, setShowWizard] = useState(false);
   const [message, setMessage] = useState("");
 
-  const branches = useMemo(
-    () => ["All branches", ...new Set(loans.map((loan) => loan.branch))],
-    [loans],
-  );
-  const officers = useMemo(
-    () => [
-      "All officers",
-      ...new Set(loans.map((loan) => loan.relationshipOfficer)),
-    ],
-    [loans],
-  );
-  const products = useMemo(
-    () => ["All products", ...new Set(loans.map((loan) => loan.productType))],
-    [loans],
-  );
+  const branches = ["All branches", ...loanBranches];
+  const officers = ["All officers", ...relationshipOfficers];
+  const products = ["All products", ...loanProducts];
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 700);
@@ -262,58 +254,24 @@ function App() {
       </section>
 
       <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-2xl shadow-black/20 backdrop-blur">
-        <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap">
-          <input
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
-            placeholder="Search application, customer, or ID"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select
-            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as typeof status)}
-          >
-            {statuses.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <select
-            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
-            value={product}
-            onChange={(e) => setProduct(e.target.value)}
-          >
-            {products.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <select
-            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
-            value={branch}
-            onChange={(e) => setBranch(e.target.value)}
-          >
-            {branches.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <select
-            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
-            value={officer}
-            onChange={(e) => setOfficer(e.target.value)}
-          >
-            {officers.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <select
-            className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
-            value={sortKey}
-            onChange={(e) => setSortKey(e.target.value as typeof sortKey)}
-          >
-            <option value="updatedAt">Sort by recent update</option>
-            <option value="amount">Sort by highest amount</option>
-          </select>
-        </div>
+        <LoanFilters
+          search={search}
+          status={status}
+          product={product}
+          branch={branch}
+          officer={officer}
+          sortKey={sortKey}
+          statuses={statuses}
+          products={products}
+          branches={branches}
+          officers={officers}
+          onSearchChange={setSearch}
+          onStatusChange={setStatus}
+          onProductChange={setProduct}
+          onBranchChange={setBranch}
+          onOfficerChange={setOfficer}
+          onSortKeyChange={setSortKey}
+        />
 
         {isLoading ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
@@ -397,7 +355,9 @@ function App() {
             initialDraft={
               editingLoan ? createDraftFromLoan(editingLoan) : undefined
             }
-            title={editingLoan ? "Edit loan application" : "Start a facility"}
+            title={
+              editingLoan ? "Edit loan application" : "Start an Application"
+            }
           />
         </div>
       ) : null}

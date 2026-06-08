@@ -1,8 +1,39 @@
-export type LoanStatus = "Pending Review" | "Approved" | "Declined" | "Draft";
+export const loanStatuses = [
+  "Pending Review",
+  "Approved",
+  "Declined",
+  "Draft",
+] as const;
 
-export type LoanProduct = "Salary Advance" | "Asset Finance" | "SME Working Capital" | "Mortgage";
+export type LoanStatus = (typeof loanStatuses)[number];
 
-export type RiskFlag = "KYC pending" | "Income mismatch" | "Collateral review" | "Credit score watch";
+export const loanProducts = [
+  "SME Working Capital",
+  "Asset Finance",
+  "Mortgage",
+  "Salary Advance",
+] as const;
+
+export type LoanProduct = (typeof loanProducts)[number];
+
+export const loanBranches = [
+  "Lagos Island",
+  "Abuja Central",
+  "Port Harcourt",
+  "Victoria Island",
+] as const;
+
+export const relationshipOfficers = [
+  "Ngozi Okafor",
+  "Ibrahim Musa",
+  "Kemi Adebayo",
+] as const;
+
+export type RiskFlag =
+  | "KYC pending"
+  | "Income mismatch"
+  | "Collateral review"
+  | "Credit score watch";
 
 export type LoanApplication = {
   id: string;
@@ -25,4 +56,3 @@ export type LoanApplication = {
     description: string;
   }>;
 };
-

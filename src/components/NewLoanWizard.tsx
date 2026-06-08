@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { LoanProduct } from "../types";
+import { loanBranches, loanProducts, relationshipOfficers } from "../types";
 
 export type Draft = {
   applicantName: string;
@@ -134,23 +135,29 @@ export function NewLoanWizard({
               value={draft.customerId}
               onChange={(v) => setDraft({ ...draft, customerId: v })}
             />
-            <Field
+            <SelectField
               label="Branch"
               value={draft.branch}
+              options={loanBranches}
+              placeholder="Select branch"
               onChange={(v) => setDraft({ ...draft, branch: v })}
             />
-            <Field
+            <SelectField
               label="Relationship Officer"
               value={draft.relationshipOfficer}
+              options={relationshipOfficers}
+              placeholder="Select officer"
               onChange={(v) => setDraft({ ...draft, relationshipOfficer: v })}
             />
           </div>
         )}
         {step === 1 && (
           <div className="grid gap-3 md:grid-cols-2">
-            <Field
+            <SelectField
               label="Product Type"
               value={draft.productType}
+              options={loanProducts}
+              placeholder="Select product"
               onChange={(v) =>
                 setDraft({ ...draft, productType: v as LoanProduct })
               }
@@ -265,6 +272,40 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
+    </label>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  options,
+  placeholder,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: readonly string[];
+  placeholder: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex flex-col gap-2">
+      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+        {label}
+      </span>
+      <select
+        className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
     </label>
   );
 }
