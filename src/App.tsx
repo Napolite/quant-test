@@ -330,7 +330,7 @@ function App() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f1f5f9] px-4 py-8 text-[#020617]-50 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#f1f5f9] px-4 py-2 text-[#020617]-50 sm:px-6 lg:px-8">
       <section className="mb-5 rounded-3xl border border-white/10 bg-[#f1f5f9] shadow-[2px_3px_2px_0px_rgba(0,0,0,0.2)] p-6 backdrop-blur xl:flex xl:items-start xl:justify-between xl:gap-6">
         <div className="space-y-3 text-[#020617]">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#020617]">
