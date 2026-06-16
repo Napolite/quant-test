@@ -86,15 +86,15 @@ export function NewLoanWizard({
     <div className="w-full max-w-4xl rounded-3xl border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-black/30 backdrop-blur">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#020617]">
             New loan application
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-50">
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#020617]-50">
             {title}
           </h2>
         </div>
         <button
-          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-[#020617]-100 transition hover:bg-white/10"
           onClick={onClose}
         >
           Close
@@ -106,10 +106,10 @@ export function NewLoanWizard({
             key={label}
             className={`rounded-full px-3 py-2 text-sm font-semibold ${
               index === step
-                ? "bg-indigo-400 text-slate-950"
+                ? "bg-indigo-400 text-[#020617]-950"
                 : index < step
                   ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-inset ring-emerald-400/30"
-                  : "bg-white/5 text-slate-300"
+                  : "bg-white/5 text-[#020617]-300"
             }`}
           >
             {label}
@@ -186,19 +186,19 @@ export function NewLoanWizard({
         )}
         {step === 3 && (
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <p className="font-semibold text-slate-50">
+            <p className="font-semibold text-[#020617]-50">
               {draft.applicantName || "Customer name"} ·{" "}
               {draft.customerId || "Customer ID"}
             </p>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[#020617]-300">
               {draft.branch || "Branch"} ·{" "}
               {draft.relationshipOfficer || "Relationship officer"}
             </p>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[#020617]-300">
               {draft.productType || "Product"} · ₦{draft.amount || "0"} ·{" "}
               {draft.tenorMonths || "0"} months
             </p>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[#020617]-300">
               {draft.collateral || "Collateral"} ·{" "}
               {draft.notes || "Supporting notes"}
             </p>
@@ -217,28 +217,28 @@ export function NewLoanWizard({
       ) : null}
       <div className="mt-6 flex flex-wrap gap-3">
         <button
-          className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-[#020617]-100 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
           onClick={prev}
           disabled={step === 0}
         >
           Back
         </button>
         <button
-          className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+          className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-[#020617]-100 transition hover:bg-white/10"
           onClick={saveDraft}
         >
           Save Draft
         </button>
         {step < 3 ? (
           <button
-            className="rounded-xl bg-indigo-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-indigo-300"
+            className="rounded-xl bg-indigo-400 px-4 py-3 text-sm font-semibold text-[#020617]-950 transition hover:bg-indigo-300"
             onClick={next}
           >
             Continue
           </button>
         ) : (
           <button
-            className="rounded-xl bg-indigo-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-indigo-300"
+            className="rounded-xl bg-indigo-400 px-4 py-3 text-sm font-semibold text-[#020617]-950 transition hover:bg-indigo-300"
             onClick={() => onSubmit(draft)}
           >
             Submit
@@ -262,12 +262,12 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#020617]">
         {label}
       </span>
       <input
         type={type}
-        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-[#020617]-50 outline-none transition placeholder:text-[#020617]-500 focus:border-indigo-400"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -290,11 +290,11 @@ function SelectField({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#020617]">
         {label}
       </span>
       <select
-        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-slate-50 outline-none transition focus:border-indigo-400"
+        className="rounded-xl border border-white/10 bg-slate-950 px-5 py-3 text-[#020617]-50 outline-none transition focus:border-indigo-400"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >

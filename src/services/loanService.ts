@@ -131,7 +131,11 @@ export function useCreateLoanApplicationMutation() {
 export function useEditLoanApplicationMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<LoanApplication, Error, { id: string; payload: UpdateLoanPayload }>({
+  return useMutation<
+    LoanApplication,
+    Error,
+    { id: string; payload: UpdateLoanPayload }
+  >({
     mutationFn: ({ id, payload }) => editLoanApplication(id, payload),
     onSuccess: async (loan) => {
       await queryClient.invalidateQueries({ queryKey: loanQueryKeys.lists() });
@@ -143,7 +147,11 @@ export function useEditLoanApplicationMutation() {
 export function useSaveLoanDraftMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<LoanApplication, Error, { id: string; payload: UpdateLoanPayload }>({
+  return useMutation<
+    LoanApplication,
+    Error,
+    { id: string; payload: UpdateLoanPayload }
+  >({
     mutationFn: ({ id, payload }) => saveLoanDraft(id, payload),
     onSuccess: async (loan) => {
       await queryClient.invalidateQueries({ queryKey: loanQueryKeys.lists() });
