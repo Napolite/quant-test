@@ -68,8 +68,10 @@ function loadLoanTableFilters(): LoanTableFilters {
         parsed.status && statuses.includes(parsed.status)
           ? parsed.status
           : "All statuses",
-      product: typeof parsed.product === "string" ? parsed.product : "All products",
-      branch: typeof parsed.branch === "string" ? parsed.branch : "All branches",
+      product:
+        typeof parsed.product === "string" ? parsed.product : "All products",
+      branch:
+        typeof parsed.branch === "string" ? parsed.branch : "All branches",
       officer:
         typeof parsed.officer === "string" ? parsed.officer : "All officers",
       sortKey: parsed.sortKey === "amount" ? "amount" : "updatedAt",
@@ -328,29 +330,29 @@ function App() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-50 sm:px-6 lg:px-8">
-      <section className="mb-5 rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl shadow-black/20 backdrop-blur xl:flex xl:items-start xl:justify-between xl:gap-6">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+    <main className="min-h-screen bg-[#f1f5f9] px-4 py-2 text-[#020617]-50 sm:px-6 lg:px-8">
+      <section className="mb-5 rounded-3xl border border-white/10 bg-[#f1f5f9] shadow-[2px_3px_2px_0px_rgba(0,0,0,0.2)] p-6 backdrop-blur xl:flex xl:items-start xl:justify-between xl:gap-6">
+        <div className="space-y-3 text-[#020617]">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#020617]">
             Quant Core
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl text-[">
             Loan origination workspace
           </h1>
-          <p className="max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
+          <p className="max-w-3xl text-sm leading-6 text-[#020617]-300 sm:text-base">
             A registry, detail workspace, and guided application flow for
             relationship and credit officers.
           </p>
         </div>
         <div className="mt-5 flex flex-wrap gap-3 xl:mt-0">
           <button
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-semibold text-slate-100 transition hover:bg-white/10"
+            className="rounded-xl border border-white/10 bg-[#020617] px-4 py-3 font-semibold text-[#f1f5f9] transition hover:bg-[#020617]/70"
             onClick={() => setShowWizard(true)}
           >
             New Loan Application
           </button>
           <button
-            className="rounded-xl bg-indigo-400 px-4 py-3 font-semibold text-slate-950 transition hover:bg-indigo-300"
+            className="rounded-xl bg-indigo-400 px-4 py-3 font-semibold text-[#020617]-950 transition hover:bg-indigo-300"
             onClick={exportCsv}
           >
             Export CSV
@@ -381,7 +383,7 @@ function App() {
         />
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-2xl shadow-black/20 backdrop-blur">
+      <section className="rounded-3xl border border-white/10 bg-[#f1f5f9] p-5 shadow-2xl shadow-black/20 backdrop-blur">
         <LoanFilters
           search={search}
           status={status}
@@ -406,7 +408,7 @@ function App() {
             <h3 className="text-lg font-semibold">
               Loading registry workspace…
             </h3>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[#020617]-300">
               Fetching loan applications and preparing filters.
             </p>
           </div>
@@ -415,7 +417,7 @@ function App() {
             <h3 className="text-lg font-semibold">
               No applications match the current filters.
             </h3>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[#020617]-300">
               Try clearing one or more filters or create a new application.
             </p>
           </div>
@@ -444,22 +446,22 @@ function App() {
       {withdrawCandidate ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-3xl border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-black/40">
-            <h2 className="text-xl font-semibold text-slate-50">
+            <h2 className="text-xl font-semibold text-[#020617]-50">
               Withdraw application?
             </h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">
+            <p className="mt-3 text-sm leading-6 text-[#020617]-300">
               Are you sure you want to withdraw {withdrawCandidate.id}? This
               action will close the application.
             </p>
             <div className="mt-6 flex flex-wrap gap-3 justify-end">
               <button
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-[#020617]-100 transition hover:bg-white/10"
                 onClick={cancelWithdraw}
               >
                 Cancel
               </button>
               <button
-                className="rounded-xl bg-rose-500 px-4 py-3 text-sm font-semibold text-slate-50 transition hover:bg-rose-400"
+                className="rounded-xl bg-rose-500 px-4 py-3 text-sm font-semibold text-[#020617]-50 transition hover:bg-rose-400"
                 onClick={confirmWithdraw}
               >
                 Withdraw application
@@ -469,8 +471,8 @@ function App() {
         </div>
       ) : null}
 
-        {showWizard ? (
-          <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
+      {showWizard ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm">
           <NewLoanWizard
             onClose={() => {
               setShowWizard(false);

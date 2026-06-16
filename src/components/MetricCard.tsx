@@ -6,16 +6,16 @@ type MetricCardProps = {
 
 export function MetricCard({ label, value, hint }: MetricCardProps) {
   return (
-    <article className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-2xl shadow-black/20 backdrop-blur">
+    <article className="rounded-3xl border border-white/10 bg-[#f1f5f9] p-5 shadow-2xl shadow-black/20 backdrop-blur">
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#020617]">
           {label}
         </p>
-        <p className="text-3xl font-semibold tracking-tight text-slate-50">
+        <p className="text-3xl font-semibold tracking-tight text-[#020617]-50">
           {value}
         </p>
       </div>
-      <p className="mt-3 text-sm text-slate-400">{hint}</p>
+      <p className="mt-3 text-sm text-[#020617]">{hint}</p>
     </article>
   );
 }
